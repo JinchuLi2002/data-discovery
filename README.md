@@ -168,39 +168,6 @@ python -m data_discovery.cli discover-lm-arg \
   --model gpt-5-mini
 ```
 
-## Standalone Notebook
-
-An end-to-end notebook is provided at:
-
-```text
-notebooks/sage_hypothesis_data_discovery_batch.ipynb
-```
-
-The notebook expects the user to provide:
-
-- `OPENAI_API_KEY`
-- a repository root to index, or an existing `artifact_manifests.jsonl`
-
-The notebook does not contain API keys and does not use Azure-specific or
-institution-specific environment variables.
-
-## Included Partial Audit Snapshot
-
-This repository includes a compact partial audit snapshot from an interrupted
-SAGE batch run:
-
-```text
-docs/sage_0506b_partial_results.md
-docs/sage_0506b_partial_results_summary.json
-docs/sage_0506b_partial_results_rows.csv
-```
-
-These files are included to show readers the current discovery output shape and
-selection semantics. They are not final benchmark numbers; the run was
-interrupted by a repository/package rename while workers were still running.
-Raw run directories and environment-specific support reports are intentionally
-not included.
-
 ## Independence Contract
 
 This repository is intended to run without importing the original development
