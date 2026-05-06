@@ -1,0 +1,625 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact_manifest.schema.json",
+  "title": "ArtifactManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "artifact_id",
+    "artifact_id_algorithm",
+    "repository_id",
+    "relative_path",
+    "media_category",
+    "artifact_kind",
+    "size_bytes",
+    "extraction_status",
+    "observed_entities",
+    "semantic_tags",
+    "lexical_entities",
+    "structure_hints",
+    "field_inventory",
+    "key_candidates",
+    "time_fields",
+    "linkage_candidates",
+    "evidence",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "artifact_manifest_v1"
+    },
+    "artifact_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "artifact_id_algorithm": {
+      "type": "string",
+      "const": "sha256_relative_path"
+    },
+    "repository_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "relative_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "media_category": {
+      "type": "string",
+      "enum": [
+        "text",
+        "delimited_text",
+        "spreadsheet",
+        "pdf",
+        "image",
+        "archive",
+        "binary_other",
+        "inventory_error"
+      ]
+    },
+    "artifact_kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "suffix": {
+      "type": "string"
+    },
+    "mime_type": {
+      "type": "string"
+    },
+    "extraction_status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "limited",
+        "unsupported",
+        "error"
+      ]
+    },
+    "observed_entities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "semantic_tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "lexical_entities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "structure_hints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "field_inventory": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/field_descriptor"
+      }
+    },
+    "key_candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/key_candidate"
+      }
+    },
+    "time_fields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/time_field"
+      }
+    },
+    "linkage_candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/linkage_candidate"
+      }
+    },
+    "is_directory": {
+      "type": "boolean"
+    },
+    "modality_profile": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/modality_profile"
+      }
+    },
+    "slide_identifier_candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slide_identifier_candidate"
+      }
+    },
+    "nearby_metadata_candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nearby_metadata_candidate"
+      }
+    },
+    "wsi_patient_linkage": {
+      "$ref": "#/$defs/wsi_patient_linkage_manifest_summary"
+    },
+    "directory_profile": {
+      "$ref": "#/$defs/directory_profile"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence_item"
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/manifest_provenance"
+    }
+  },
+  "$defs": {
+    "evidence_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "header_row",
+            "sheet_name",
+            "json_key",
+            "xml_tag",
+            "path_token",
+            "text_snippet",
+            "table_column",
+            "row_identifier",
+            "structure_hint",
+            "image_metadata",
+            "other"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "field_descriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field_name",
+        "normalized_name",
+        "observed_type",
+        "evidence"
+      ],
+      "properties": {
+        "field_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalized_name": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "observed_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        }
+      }
+    },
+    "key_candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field_name",
+        "key_type",
+        "confidence",
+        "evidence"
+      ],
+      "properties": {
+        "field_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key_type": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "foreign",
+            "composite_member",
+            "identifier_like"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        }
+      }
+    },
+    "time_field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field_name",
+        "time_kind",
+        "evidence"
+      ],
+      "properties": {
+        "field_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "time_kind": {
+          "type": "string",
+          "enum": [
+            "date",
+            "datetime",
+            "timepoint",
+            "duration",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        }
+      }
+    },
+    "linkage_candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field_name",
+        "entity_type",
+        "link_type",
+        "evidence"
+      ],
+      "properties": {
+        "field_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "link_type": {
+          "type": "string",
+          "enum": [
+            "patient_id",
+            "sample_id",
+            "slide_id",
+            "specimen_id",
+            "episode_id",
+            "encounter_id",
+            "free_text_identifier",
+            "other"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        }
+      }
+    },
+    "slide_identifier_candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identifier_type",
+        "value",
+        "evidence"
+      ],
+      "properties": {
+        "identifier_type": {
+          "type": "string",
+          "enum": [
+            "slide_id"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        }
+      }
+    },
+    "modality_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modality",
+        "artifact_role",
+        "artifact_kind",
+        "identifier_types",
+        "evidence"
+      ],
+      "properties": {
+        "modality": {
+          "type": "string",
+          "enum": [
+            "whole_slide_image"
+          ]
+        },
+        "artifact_role": {
+          "type": "string",
+          "enum": [
+            "single_slide",
+            "slide_directory"
+          ]
+        },
+        "artifact_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identifier_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "identifier_values_sample": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "slide_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        }
+      }
+    },
+    "nearby_metadata_candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relative_path",
+        "artifact_kind",
+        "media_category",
+        "directory_distance",
+        "linkage_types",
+        "linkage_role",
+        "field_name_sample",
+        "evidence"
+      ],
+      "properties": {
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "directory_distance": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "linkage_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "linkage_role": {
+          "type": "string",
+          "enum": [
+            "patient_slide_join_candidate",
+            "configured_patient_slide_join_candidate",
+            "patient_metadata_candidate",
+            "slide_metadata_candidate",
+            "nearby_metadata_candidate"
+          ]
+        },
+        "candidate_source": {
+          "type": "string",
+          "enum": [
+            "directory_proximity",
+            "repository_linkage_override"
+          ]
+        },
+        "field_name_sample": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        }
+      }
+    },
+    "directory_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_kind",
+        "child_artifact_kind",
+        "child_count",
+        "child_relative_paths_sample"
+      ],
+      "properties": {
+        "profile_kind": {
+          "type": "string",
+          "enum": [
+            "whole_slide_image_directory"
+          ]
+        },
+        "child_artifact_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "child_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "child_relative_paths_sample": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "wsi_patient_linkage_manifest_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "linkage_artifact_relative_path",
+        "linkage_row_count",
+        "mapped_patient_count",
+        "patient_identifier_sample",
+        "metadata_relative_path_sample",
+        "evidence"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "wsi_patient_linkage_manifest_summary_v1"
+        },
+        "linkage_artifact_relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linkage_row_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mapped_patient_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "patient_identifier_sample": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "metadata_relative_path_sample": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        }
+      }
+    },
+    "manifest_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_relative_path",
+        "source_inventory_schema_version",
+        "manifest_builder_name",
+        "manifest_builder_version"
+      ],
+      "properties": {
+        "source_relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_inventory_schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_bounded_view_schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manifest_builder_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manifest_builder_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

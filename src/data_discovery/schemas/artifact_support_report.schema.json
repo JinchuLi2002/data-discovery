@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "artifact_support_report.schema.json",
+  "title": "ArtifactSupportReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "arg_id",
+    "hypothesis_id",
+    "repository_id",
+    "artifact_supports",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "artifact_support_report_v1"
+    },
+    "arg_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "repository_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "artifact_supports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact_support"
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/report_provenance"
+    }
+  },
+  "$defs": {
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]*$"
+    },
+    "evidence_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "artifact_field",
+            "semantic_tag",
+            "path_token",
+            "preview_snippet",
+            "bounded_view",
+            "other",
+            "observed_entity",
+            "image_metadata",
+            "generic_other"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "target_support": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_kind",
+        "target_id",
+        "coverage_status",
+        "covered_requirements",
+        "missing_requirements",
+        "evidence"
+      ],
+      "properties": {
+        "target_kind": {
+          "type": "string",
+          "enum": [
+            "node",
+            "edge",
+            "provenance_requirement"
+          ]
+        },
+        "target_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "coverage_status": {
+          "type": "string",
+          "enum": [
+            "none",
+            "partial",
+            "full"
+          ]
+        },
+        "covered_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "missing_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence_item"
+          }
+        },
+        "requirement_details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "requirement_id",
+              "requirement_kind",
+              "requirement_role",
+              "score",
+              "threshold",
+              "score_margin"
+            ],
+            "properties": {
+              "requirement_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "requirement_kind": {
+                "type": "string",
+                "enum": [
+                  "constraint",
+                  "port",
+                  "context",
+                  "join"
+                ]
+              },
+              "requirement_role": {
+                "type": "string",
+                "enum": [
+                  "input",
+                  "output",
+                  "constraint",
+                  "context",
+                  "join"
+                ]
+              },
+              "score": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "threshold": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "score_margin": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "support_score": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "selection_bonus_score": {
+          "type": "integer"
+        },
+        "strong_requirement_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "weak_requirement_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "artifact_support": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "relative_path",
+        "overall_status",
+        "target_supports",
+        "disqualifiers"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/sha256_hex"
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "overall_status": {
+          "type": "string",
+          "enum": [
+            "none",
+            "partial",
+            "full",
+            "disqualified"
+          ]
+        },
+        "target_supports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target_support"
+          }
+        },
+        "disqualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "report_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_arg_sha256",
+        "source_manifest_collection_sha256",
+        "evaluator_name",
+        "evaluator_version"
+      ],
+      "properties": {
+        "source_arg_sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        },
+        "source_manifest_collection_sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        },
+        "evaluator_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluator_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "support_policy_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "support_policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "support_policy_sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        }
+      }
+    }
+  }
+}

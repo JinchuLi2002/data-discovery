@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "analysis_requirement_graph.schema.json",
+  "title": "AnalysisRequirementGraph",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "arg_id",
+    "hypothesis_id",
+    "repository_id",
+    "hypothesis_text",
+    "nodes",
+    "edges",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "analysis_requirement_graph_v1"
+    },
+    "arg_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "repository_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "hypothesis_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective": {
+      "type": "string"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/arg_node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/arg_edge"
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/arg_provenance"
+    }
+  },
+  "$defs": {
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "port_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "arg_identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]*$"
+    },
+    "data_port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "data_type",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/port_name"
+        },
+        "entity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "provenance_field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/port_name"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "arg_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "node_type",
+        "required",
+        "description",
+        "inputs",
+        "outputs",
+        "provenance_requirements"
+      ],
+      "properties": {
+        "node_id": {
+          "$ref": "#/$defs/arg_identifier"
+        },
+        "node_type": {
+          "$ref": "#/$defs/arg_identifier"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/data_port"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/data_port"
+          }
+        },
+        "provenance_requirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/provenance_field"
+          }
+        }
+      }
+    },
+    "join_requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "left_field",
+        "right_field",
+        "requirement_kind"
+      ],
+      "properties": {
+        "left_field": {
+          "$ref": "#/$defs/port_name"
+        },
+        "right_field": {
+          "$ref": "#/$defs/port_name"
+        },
+        "requirement_kind": {
+          "type": "string",
+          "enum": [
+            "exact_key",
+            "time_anchor",
+            "specimen_link",
+            "episode_link",
+            "other"
+          ]
+        }
+      }
+    },
+    "arg_edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "edge_id",
+        "source_node_id",
+        "target_node_id",
+        "relation",
+        "required"
+      ],
+      "properties": {
+        "edge_id": {
+          "$ref": "#/$defs/arg_identifier"
+        },
+        "source_node_id": {
+          "$ref": "#/$defs/arg_identifier"
+        },
+        "target_node_id": {
+          "$ref": "#/$defs/arg_identifier"
+        },
+        "relation": {
+          "type": "string",
+          "enum": [
+            "depends_on",
+            "join",
+            "derives",
+            "aligns",
+            "filters",
+            "aggregates"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        },
+        "join_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/join_requirement"
+          }
+        }
+      }
+    },
+    "arg_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_admissibility_report_sha256",
+        "arg_builder_name",
+        "arg_builder_version"
+      ],
+      "properties": {
+        "source_admissibility_report_sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        },
+        "arg_builder_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arg_builder_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

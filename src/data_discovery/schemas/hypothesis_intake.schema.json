@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hypothesis_intake.schema.json",
+  "title": "HypothesisIntake",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "hypothesis_id",
+    "repository_id",
+    "hypothesis_text",
+    "explicit_constraints",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "hypothesis_intake_v1"
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "repository_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "hypothesis_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "explicit_constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/explicit_constraint"
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/intake_provenance"
+    }
+  },
+  "$defs": {
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "hypothesis_field_name": {
+      "type": "string",
+      "enum": [
+        "population",
+        "condition",
+        "cohort",
+        "exposure",
+        "comparator",
+        "predictor",
+        "predictor_measurement",
+        "outcome",
+        "outcome_measurement",
+        "time_anchor",
+        "inclusion_rule",
+        "exclusion_rule",
+        "adjustment_set",
+        "estimand",
+        "validation_requirement"
+      ]
+    },
+    "explicit_constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "value",
+        "source",
+        "source_excerpt"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/hypothesis_field_name"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "hypothesis_text",
+            "human_followup",
+            "attached_spec"
+          ]
+        },
+        "source_excerpt": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "intake_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_kind",
+        "verbatim_hypothesis_text_sha256"
+      ],
+      "properties": {
+        "source_kind": {
+          "type": "string",
+          "enum": [
+            "human_direct",
+            "human_curated",
+            "human_form_entry"
+          ]
+        },
+        "source_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verbatim_hypothesis_text_sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        }
+      }
+    }
+  }
+}

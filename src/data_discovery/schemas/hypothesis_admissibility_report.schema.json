@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hypothesis_admissibility_report.schema.json",
+  "title": "HypothesisAdmissibilityReport",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "hypothesis_id",
+    "repository_id",
+    "decision",
+    "determinacy_status",
+    "checked_fields",
+    "clarification_requests",
+    "accepted_constraints",
+    "alternative_arg_candidates",
+    "rejection_reasons",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "hypothesis_admissibility_report_v1"
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "repository_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+$"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "accepted",
+        "rejected"
+      ]
+    },
+    "determinacy_status": {
+      "type": "string",
+      "enum": [
+        "unique_arg",
+        "no_arg",
+        "ambiguous_arg"
+      ]
+    },
+    "checked_fields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/field_assessment"
+      }
+    },
+    "clarification_requests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/clarification_request"
+      }
+    },
+    "accepted_constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/explicit_constraint"
+      }
+    },
+    "alternative_arg_candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/arg_candidate"
+      }
+    },
+    "rejection_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/report_provenance"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "accepted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "determinacy_status": {
+            "const": "unique_arg"
+          },
+          "accepted_constraints": {
+            "minItems": 1
+          },
+          "rejection_reasons": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "rejected"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rejection_reasons": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "hypothesis_field_name": {
+      "type": "string",
+      "enum": [
+        "population",
+        "condition",
+        "cohort",
+        "exposure",
+        "comparator",
+        "predictor",
+        "predictor_measurement",
+        "outcome",
+        "outcome_measurement",
+        "time_anchor",
+        "inclusion_rule",
+        "exclusion_rule",
+        "adjustment_set",
+        "estimand",
+        "validation_requirement"
+      ]
+    },
+    "explicit_constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "value",
+        "source",
+        "source_excerpt"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/hypothesis_field_name"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "hypothesis_text",
+            "human_followup",
+            "attached_spec"
+          ]
+        },
+        "source_excerpt": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "field_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "status"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/hypothesis_field_name"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "present",
+            "missing",
+            "ambiguous",
+            "conflicting"
+          ]
+        },
+        "observed_values": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "clarification_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "question",
+        "reason"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/hypothesis_field_name"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "arg_candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "summary",
+        "differing_fields"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_.-]+$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "differing_fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/hypothesis_field_name"
+          }
+        }
+      }
+    },
+    "report_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluator_name",
+        "evaluator_version",
+        "source_hypothesis_sha256"
+      ],
+      "properties": {
+        "evaluator_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluator_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_hypothesis_sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        }
+      }
+    }
+  }
+}

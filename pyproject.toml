@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-discovery"
+version = "0.1.0"
+description = "ARG-conditioned data discovery over repository artifact indexes."
+requires-python = ">=3.10"
+dependencies = [
+  "jsonschema>=4.0",
+  "openai>=1.0",
+  "openpyxl>=3.1",
+  "tqdm>=4.0",
+]
+
+[project.optional-dependencies]
+notebook = ["pandas>=2.0", "ipython>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+data_discovery = ["schemas/*.json"]
